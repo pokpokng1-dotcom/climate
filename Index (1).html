@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0F1428;
+      --panel:#171E3B;
+      --panel-2:#1D2547;
+      --line:#2B3363;
+      --text:#EBEDF7;
+      --muted:#8991BD;
+      --amber:#F2A93B;
+      --sky:#4FA3D1;
+      --mint:#5FBF8F;
+      --danger:#E2694F;
+    }
+    *{box-sizing:border-box;}
+    html,body{margin:0;padding:0;}
+    body{
+      background:
+        radial-gradient(ellipse 900px 500px at 15% -10%, rgba(79,163,209,0.16), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 110% 10%, rgba(242,169,59,0.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      font-family:'Inter',system-ui,sans-serif;
+      min-height:100vh;
+      padding:32px 20px 60px;
+    }
+    .wrap{max-width:640px;margin:0 auto;}
+
+    .eyebrow{
+      font-family:'IBM Plex Mono',monospace;
+      font-size:12px;
+      letter-spacing:0.16em;
+      color:var(--amber);
+      text-transform:uppercase;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .eyebrow::before{
+      content:'';
+      width:7px;height:7px;border-radius:50%;
+      background:var(--mint);
+      box-shadow:0 0 0 3px rgba(95,191,143,0.18);
+    }
+    h1{
+      font-family:'Space Grotesk',sans-serif;
+      font-size:28px;
+      font-weight:700;
+      margin:0 0 8px;
+      letter-spacing:-0.01em;
+    }
+    .lede{color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 26px;max-width:56ch;}
+
+    /* ---------- Live message preview ---------- */
+    .preview{
+      background:linear-gradient(180deg,var(--panel-2),var(--panel));
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:20px 22px;
+      margin-bottom:28px;
+      position:relative;
+      overflow:hidden;
+    }
+    .preview::after{
+      content:'';
+      position:absolute;inset:0;
+      background:repeating-linear-gradient(180deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 26px);
+      pointer-events:none;
+    }
+    .preview-label{
+      font-family:'IBM Plex Mono',monospace;
+      font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;
+      margin-bottom:12px;display:flex;align-items:center;gap:8px;
+    }
+    .preview-label .dot{width:6px;height:6px;border-radius:50%;background:#5865F2;}
+    .preview-card{
+      background:#0C0E16;
+      border-left:3px solid var(--amber);
+      border-radius:4px;
+      padding:14px 16px;
+      font-size:14px;
+      line-height:1.65;
+      white-space:pre-wrap;
+      min-height:64px;
+    }
+    .preview-card .ph{color:#4A5285;}
+    .preview-title{font-weight:700;font-size:15px;margin-bottom:4px;}
+    .preview-meta{color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace;margin-top:8px;}
+
+    /* ---------- Sections ---------- */
+    .section{margin-bottom:24px;}
+    .section-head{
+      display:flex;align-items:baseline;gap:10px;
+      margin-bottom:14px;
+      padding-bottom:10px;
+      border-bottom:1px solid var(--line);
+    }
+    .section-num{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);}
+    .section-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;}
+
+    .field{margin-bottom:16px;}
+    .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500;}
+
+    input[type=text],input[type=number],input[type=url],textarea,select{
+      width:100%;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:11px 13px;
+      color:var(--text);
+      font-family:'Inter',sans-serif;
+      font-size:14px;
+      outline:none;
+      transition:border-color .15s;
+    }
+    textarea{resize:vertical;min-height:80px;font-family:'Inter',sans-serif;line-height:1.5;}
+    input:focus,textarea:focus,select:focus{border-color:var(--sky);}
+    input::placeholder,textarea::placeholder{color:#4A5285;}
+
+    /* condition picker as pill grid */
+    .cond-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    }
+    .cond-pill{
+      display:flex;flex-direction:column;align-items:center;gap:4px;
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px 6px;
+      cursor:pointer;
+      font-size:12px;
+      color:var(--muted);
+      transition:.15s;
+      user-select:none;
+    }
+    .cond-pill .em{font-size:22px;}
+    .cond-pill:hover{border-color:var(--sky);}
+    .cond-pill.active{
+      border-color:var(--amber);
+      background:rgba(242,169,59,0.08);
+      color:var(--text);
+    }
+    .cond-pill input{display:none;}
+
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+    /* ---------- Actions ---------- */
+    .actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;}
+    button{
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:600;font-size:14px;
+      border-radius:10px;padding:13px 20px;border:none;
+      cursor:pointer;transition:transform .1s, opacity .15s;
+      display:flex;align-items:center;gap:8px;
+    }
+    button:active{transform:scale(0.98);}
+    .btn-primary{background:var(--amber);color:#20160B;flex:1;justify-content:center;}
+    button:disabled{opacity:0.5;cursor:default;}
+
+    .toast{
+      margin-top:16px;padding:12px 15px;border-radius:10px;
+      font-size:13px;font-family:'IBM Plex Mono',monospace;
+      display:none;border:1px solid transparent;
+    }
+    .toast.show{display:block;}
+    .toast.ok{background:rgba(95,191,143,0.12);border-color:rgba(95,191,143,0.4);color:var(--mint);}
+    .toast.err{background:rgba(226,105,79,0.12);border-color:rgba(226,105,79,0.4);color:var(--danger);}
+    .toast.pending{background:rgba(79,163,209,0.10);border-color:rgba(79,163,209,0.35);color:var(--sky);}
+
+    @media (max-width:480px){
+      .row2{grid-template-columns:1fr;}
+      .cond-grid{grid-template-columns:repeat(3,1fr);}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">ผู้ประกาศอากาศ · ส่งเข้า Discord</div>
+    <h1>แจ้งสภาพอากาศเข้า Discord</h1>
+    <p class="lede">เลือกสภาพอากาศ กรอกอุณหภูมิและเมือง/จังหวัดด้วยตัวเอง แล้วเขียนคำบรรยาย — ระบบจะจัดข้อความให้สวยงามแล้วส่งเข้า Discord ทันที</p>
+
+    <!-- Live preview of the message -->
+    <div class="preview">
+      <div class="preview-label"><span class="dot"></span>ตัวอย่างข้อความที่จะส่ง</div>
+      <div class="preview-card" id="previewCard">
+        <span class="ph">กรอกข้อมูลด้านล่างเพื่อดูตัวอย่างข้อความ…</span>
+      </div>
+    </div>
+
+    <form id="alertForm">
+      <!-- Section 1: Location -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-num">01</span>
+          <span class="section-title">เมือง / จังหวัด</span>
+        </div>
+        <div class="field">
+          <input type="text" id="place" placeholder="เช่น เชียงใหม่, กรุงเทพฯ, บัวใหญ่ นครราชสีมา">
+        </div>
+      </div>
+
+      <!-- Section 2: Condition -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-num">02</span>
+          <span class="section-title">สภาพอากาศ</span>
+        </div>
+        <div class="cond-grid" id="condGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <!-- Section 3: Temp + description -->
+      <div class="section">
+        <div class="section-head">
+          <span class="section-num">03</span>
+          <span class="section-title">อุณหภูมิและคำบรรยาย</span>
+        </div>
+        <div class="field">
+          <label for="temp">อุณหภูมิ (°C)</label>
+          <input type="number" id="temp" step="0.1" placeholder="เช่น 32">
+        </div>
+        <div class="field">
+          <label for="desc">คำบรรยายเพิ่มเติม</label>
+          <textarea id="desc" placeholder="เช่น ฝนตกหนักช่วงบ่าย ถนนมีน้ำท่วมขังบางจุด ระวังการเดินทาง"></textarea>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="sendBtn">📣 ส่งแจ้งเตือนเข้า Discord</button>
+      </div>
+      <div class="toast" id="toast"></div>
+    </form>
+  </div>
+
+  <script>
+    const CONDITIONS = [
+      {id:'sunny', em:'☀️', label:'แดดจัด'},
+      {id:'partly', em:'⛅', label:'เมฆบางส่วน'},
+      {id:'cloudy', em:'☁️', label:'เมฆครึ้ม'},
+      {id:'drizzle', em:'🌦️', label:'ฝนปรอย'},
+      {id:'rain', em:'🌧️', label:'ฝนตก'},
+      {id:'storm', em:'⛈️', label:'พายุฝนฟ้าคะนอง'},
+      {id:'fog', em:'🌫️', label:'มีหมอก'},
+      {id:'hot', em:'🔥', label:'ร้อนจัด'},
+      {id:'cold', em:'🥶', label:'หนาวจัด'},
+    ];
+
+    const grid = document.getElementById('condGrid');
+    CONDITIONS.forEach((c, i) => {
+      const label = document.createElement('label');
+      label.className = 'cond-pill' + (i===0 ? ' active' : '');
+      label.innerHTML = `<input type="radio" name="cond" value="${c.id}" ${i===0?'checked':''}>
+        <span class="em">${c.em}</span><span>${c.label}</span>`;
+      grid.appendChild(label);
+    });
+
+    function getSelectedCondition(){
+      const val = document.querySelector('input[name="cond"]:checked').value;
+      return CONDITIONS.find(c => c.id === val);
+    }
+
+    function refreshPillStyles(){
+      document.querySelectorAll('.cond-pill').forEach(p=>{
+        const input = p.querySelector('input');
+        p.classList.toggle('active', input.checked);
+      });
+    }
+
+    function buildMessage(){
+      const place = document.getElementById('place').value.trim() || '(ยังไม่ระบุเมือง/จังหวัด)';
+      const temp = document.getElementById('temp').value;
+      const desc = document.getElementById('desc').value.trim();
+      const cond = getSelectedCondition();
+
+      let msg = `${cond.em} **แจ้งสภาพอากาศ - ${place}**\n`;
+      msg += `สภาพอากาศ: ${cond.label}`;
+      if(temp !== '') msg += `\nอุณหภูมิ: ${temp}°C`;
+      if(desc) msg += `\n\n${desc}`;
+      return msg;
+    }
+
+    function updatePreview(){
+      const msg = buildMessage();
+      document.getElementById('previewCard').textContent = msg;
+    }
+
+    document.addEventListener('change', function(e){
+      if(e.target.name === 'cond') refreshPillStyles();
+    });
+    ['place','temp','desc'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', updatePreview);
+    });
+    document.addEventListener('change', updatePreview);
+
+    function showToast(msg, type){
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + type;
+    }
+
+    document.getElementById('alertForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      showToast('กำลังส่งเข้า Discord…', 'pending');
+
+      const cond = getSelectedCondition();
+      const payload = {
+        place: document.getElementById('place').value.trim(),
+        conditionLabel: cond.label,
+        conditionEmoji: cond.em,
+        temp: document.getElementById('temp').value,
+        desc: document.getElementById('desc').value.trim(),
+        message: buildMessage(),
+      };
+
+      google.script.run.withSuccessHandler(function(res){
+        btn.disabled = false;
+        if(res && res.success){
+          showToast('ส่งแจ้งเตือนเข้า Discord สำเร็จ ✓', 'ok');
+          // แอปนี้รันอยู่ใน iframe แบบ sandbox ของ Apps Script
+          // การใช้ location.reload() ตรงๆ อาจทำให้จอขึ้นสีขาวได้
+          // จึงรีเซ็ตฟอร์มด้วย JS แทนการโหลดหน้าใหม่ทั้งหมด
+          setTimeout(resetForm, 900);
+        }else{
+          showToast('ส่งไม่สำเร็จ: ' + (res && res.error ? res.error : 'ไม่ทราบสาเหตุ'), 'err');
+        }
+      }).withFailureHandler(function(err){
+        btn.disabled = false;
+        showToast('ส่งไม่สำเร็จ: ' + err.message, 'err');
+      }).sendManualAlert(payload);
+    });
+
+    function resetForm(){
+      document.getElementById('alertForm').reset();
+      // กลับไปที่ตัวเลือกสภาพอากาศตัวแรก (แดดจัด) แล้วรีเฟรชสไตล์ปุ่ม
+      const firstRadio = document.querySelector('input[name="cond"]');
+      if(firstRadio) firstRadio.checked = true;
+      refreshPillStyles();
+      updatePreview();
+      // ซ่อน toast อีกครั้งหลังเริ่มฟอร์มใหม่
+      const t = document.getElementById('toast');
+      t.className = 'toast';
+    }
+
+    updatePreview();
+  </script>
+</body>
+</html>
